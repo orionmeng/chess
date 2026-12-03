@@ -41,6 +41,11 @@ including castling, en passant, and promotions. Depth counts individual moves; d
 zero counts the current position. Perft ignores draw claims and automatic draws.
 On a mismatch, the test reports counts for each first move to help locate the error.
 
+`npm test -- --run tests/engine/reference.test.ts` compares legal moves, positions,
+undo, checks, and supported ending conditions with the development-only `chess.js`
+library across special positions and deterministic games. FEN comparison accounts for
+the libraries' different conventions for uncapturable en passant targets.
+
 ## Draws
 
 The engine exposes `canClaimThreefoldRepetition` and `canClaimFiftyMoveRule` in `rules.ts`.
