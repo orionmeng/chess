@@ -81,3 +81,10 @@ metadata; an invalid intended move throws.
 
 Custom game states must also initialize `fullmoveNumber` to 1 (or the correct FEN move
 number); prior-position entries retain both counters so undo can restore them.
+
+## AI evaluation
+
+`evaluatePosition` in `src/ai/evaluator.ts` scores material in centipawns, with positive
+scores favoring White and negative scores favoring Black. It considers piece values only;
+it does not detect checkmate or draws, evaluate positional factors, or choose moves.
+Those are separate responsibilities for the search.
