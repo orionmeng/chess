@@ -1,5 +1,5 @@
 import { getPieceAt } from '../engine/pieces';
-import type { GameState, Piece, PieceType } from '../engine/types';
+import type { GameState, Piece, PieceType, Square } from '../engine/types';
 
 const BOARD_SIZE = 8;
 const FILES = 'abcdefgh';
@@ -31,32 +31,54 @@ function describeSquare(row: number, col: number, piece: Piece | null): string {
   return piece ? `${square}, ${piece.color} ${piece.type}` : `${square}, empty`;
 }
 
-export function renderBoard(container: HTMLElement, game: GameState): void {
+export function renderBoard(
+  container: HTMLElement,
+  game: GameState,
+  onSquareClick: (square: Square) => void,
+): (selected: Square | null, destinations: Square[]) => void {
   const board = document.createElement('table');
   board.className = 'board';
   board.setAttribute('aria-label', "Chess board, viewed from White's side");
+  const buttons: Array<{ button: HTMLButtonElement; square: Square; description: string }> = [];
 
   const body = document.createElement('tbody');
   for (let row = BOARD_SIZE - 1; row >= 0; row--) {
     const boardRow = document.createElement('tr');
     for (let col = 0; col < BOARD_SIZE; col++) {
-      const piece = getPieceAt(game.board, { row, col }, BOARD_SIZE);
+      const position = { row, col };
+      const piece = getPieceAt(game.board, position, BOARD_SIZE);
       const square = document.createElement('td');
       square.className = (row + col) % 2 === 0 ? 'square dark' : 'square light';
 
-      const description = document.createElement('span');
-      description.className = 'visually-hidden';
-      description.textContent = describeSquare(row, col, piece);
-      square.append(description);
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'square-button';
+      const description = describeSquare(row, col, piece);
+      button.setAttribute('aria-label', description);
+      button.setAttribute('aria-pressed', 'false');
+      button.addEventListener('click', () => onSquareClick(position));
 
       if (piece) {
-        square.append(createPieceGraphic(piece));
+        button.append(createPieceGraphic(piece));
       }
 
+      buttons.push({ button, square: position, description });
+      square.append(button);
       boardRow.append(square);
     }
     body.append(boardRow);
   }
   board.append(body);
   container.replaceChildren(board);
+
+  return (selected, destinations) => {
+    for (const { button, square, description } of buttons) {
+      const isSelected = selected?.row === square.row && selected.col === square.col;
+      const isDestination = destinations.some(to => to.row === square.row && to.col === square.col);
+      button.classList.toggle('selected', isSelected);
+      button.classList.toggle('destination', isDestination);
+      button.setAttribute('aria-pressed', String(isSelected));
+      button.setAttribute('aria-label', isDestination ? `${description}, legal destination` : description);
+    }
+  };
 }

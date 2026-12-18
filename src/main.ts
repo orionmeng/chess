@@ -1,8 +1,8 @@
 import { createInitialGame } from './engine/game';
-import { renderBoard } from './ui/boardView';
+import { startBoard } from './ui/controller';
 import './styles/main.css';
 
 const app = document.querySelector<HTMLElement>('#app');
 if (!app) throw new Error('Could not find the app container');
 
-renderBoard(app, createInitialGame());
+startBoard(app, createInitialGame());

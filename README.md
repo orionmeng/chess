@@ -26,6 +26,9 @@ npm install
 npm run dev
 ```
 
+The first UI step displays the initial board from White's side. It is not interactive yet.
+Online multiplayer is a future goal; the current app has no server or network play.
+
 ## Scripts
 
 - `npm run dev` — start the Vite dev server

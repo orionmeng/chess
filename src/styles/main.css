@@ -36,6 +36,40 @@ body {
   background: #b58863;
 }
 
+.square-button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.square-button.selected {
+  box-shadow: inset 0 0 0 4px #285b87;
+}
+
+.square-button.destination::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 18%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #285b87;
+  box-shadow: 0 0 0 1px #fff;
+}
+
+.square-button:focus-visible {
+  outline: 3px solid #142e44;
+  outline-offset: -3px;
+}
+
 .piece {
   display: block;
   width: 82%;
@@ -54,16 +88,4 @@ body {
 .piece.black {
   fill: #222;
   stroke: #f7f4e8;
-}
-
-.visually-hidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
 }
