@@ -35,11 +35,14 @@ export function renderBoard(
   container: HTMLElement,
   game: GameState,
   onSquareClick: (square: Square) => void,
-): (selected: Square | null, destinations: Square[]) => void {
+): {
+  updatePosition: (game: GameState) => void;
+  updateHighlights: (selected: Square | null, destinations: Square[]) => void;
+} {
   const board = document.createElement('table');
   board.className = 'board';
   board.setAttribute('aria-label', "Chess board, viewed from White's side");
-  const buttons: Array<{ button: HTMLButtonElement; square: Square; description: string }> = [];
+  const buttons: Array<{ button: HTMLButtonElement; square: Square }> = [];
 
   const body = document.createElement('tbody');
   for (let row = BOARD_SIZE - 1; row >= 0; row--) {
@@ -62,7 +65,7 @@ export function renderBoard(
         button.append(createPieceGraphic(piece));
       }
 
-      buttons.push({ button, square: position, description });
+      buttons.push({ button, square: position });
       square.append(button);
       boardRow.append(square);
     }
@@ -71,14 +74,26 @@ export function renderBoard(
   board.append(body);
   container.replaceChildren(board);
 
-  return (selected, destinations) => {
-    for (const { button, square, description } of buttons) {
-      const isSelected = selected?.row === square.row && selected.col === square.col;
-      const isDestination = destinations.some(to => to.row === square.row && to.col === square.col);
-      button.classList.toggle('selected', isSelected);
-      button.classList.toggle('destination', isDestination);
-      button.setAttribute('aria-pressed', String(isSelected));
-      button.setAttribute('aria-label', isDestination ? `${description}, legal destination` : description);
-    }
+  return {
+    updatePosition(nextGame) {
+      game = nextGame;
+      for (const { button, square } of buttons) {
+        const piece = getPieceAt(game.board, square, BOARD_SIZE);
+        button.replaceChildren(...(piece ? [createPieceGraphic(piece)] : []));
+      }
+    },
+    updateHighlights(selected, destinations) {
+      for (const { button, square } of buttons) {
+        const description = describeSquare(
+          square.row, square.col, getPieceAt(game.board, square, BOARD_SIZE),
+        );
+        const isSelected = selected?.row === square.row && selected.col === square.col;
+        const isDestination = destinations.some(to => to.row === square.row && to.col === square.col);
+        button.classList.toggle('selected', isSelected);
+        button.classList.toggle('destination', isDestination);
+        button.setAttribute('aria-pressed', String(isSelected));
+        button.setAttribute('aria-label', isDestination ? `${description}, legal destination` : description);
+      }
+    },
   };
 }

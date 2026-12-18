@@ -89,3 +89,30 @@ body {
   fill: #222;
   stroke: #f7f4e8;
 }
+
+.game-status {
+  margin: 0.75rem 0 0;
+  text-align: center;
+}
+
+.promotion-dialog {
+  border: 2px solid #573c2b;
+  padding: 1.25rem;
+  background: #f5f2eb;
+  color: #24211d;
+}
+
+.promotion-dialog::backdrop {
+  background: rgb(0 0 0 / 50%);
+}
+
+.promotion-dialog h2 {
+  margin: 0 0 1rem;
+  font-size: 1.2rem;
+}
+
+.promotion-dialog button {
+  margin: 0.25rem;
+  padding: 0.5rem 0.75rem;
+  cursor: pointer;
+}
